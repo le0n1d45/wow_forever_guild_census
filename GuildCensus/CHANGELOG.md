@@ -7,6 +7,9 @@ version is `## Version` in `GuildCensus/GuildCensus.toc`).
 
 ## [Unreleased]
 
+### Changed
+- Level 60 players are now their own slice in the levels pie chart, so the top slice reads "51-59" and a separate "60" shows how many of your guild are max level.
+
 ## [1.0.0] - 2026-11-10
 
 ### Added

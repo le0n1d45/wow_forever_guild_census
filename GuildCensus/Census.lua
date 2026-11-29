@@ -4,6 +4,7 @@ local Census = {}
 ns.Census = Census
 
 Census.LEVEL_BUCKET_SIZE = 10
+Census.MAX_LEVEL = 60 -- max-level players are their own slice in the level chart
 Census.MAX_PROFESSIONS = 2
 Census.UNKNOWN_RACE = "Unknown"
 
@@ -33,9 +34,10 @@ local function increment(counts, key)
 end
 
 local function bucketLabel(level)
+    if level >= Census.MAX_LEVEL then return tostring(Census.MAX_LEVEL), Census.MAX_LEVEL end
     local size = Census.LEVEL_BUCKET_SIZE
     local low = math.floor((level - 1) / size) * size + 1
-    return low .. "-" .. (low + size - 1), low
+    return low .. "-" .. math.min(low + size - 1, Census.MAX_LEVEL - 1), low
 end
 
 local function labelFor(defs, key)

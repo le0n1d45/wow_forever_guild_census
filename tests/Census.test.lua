@@ -49,8 +49,18 @@ return function(ns)
             assertEqual(census.levels, {
                 { label = "1-10", count = 1 },
                 { label = "11-20", count = 1 },
-                { label = "51-60", count = 2 },
+                { label = "51-59", count = 1 },
+                { label = "60", count = 1 },
             })
+        end)
+
+        it("lists level 60 as its own slice, after 51-59", function()
+            local c = Census.Build({
+                { name = "A", level = 59, classFile = "MAGE", className = "Mage", note = "" },
+                { name = "B", level = 60, classFile = "MAGE", className = "Mage", note = "" },
+                { name = "C", level = 60, classFile = "MAGE", className = "Mage", note = "" },
+            })
+            assertEqual(c.levels, { { label = "51-59", count = 1 }, { label = "60", count = 2 } })
         end)
 
         it("handles an empty roster", function()
@@ -302,7 +312,7 @@ return function(ns)
             -- and every member appears in the class and level charts
             assertEqual(label(census.classes, "Druid") + label(census.classes, "Mage")
                 + label(census.classes, "Paladin"), 3)
-            assertEqual(label(census.levels, "51-60") + label(census.levels, "21-30")
+            assertEqual(label(census.levels, "51-59") + label(census.levels, "60") + label(census.levels, "21-30")
                 + label(census.levels, "11-20"), 3)
         end)
 
