@@ -5,6 +5,11 @@ All notable changes to MobHunter are recorded here, newest first. The format fol
 user-visible change to this addon, and move it under a version heading when that version is released (the
 version is `## Version` in `MobHunter/MobHunter.toc`).
 
+## [Unreleased]
+
+### Changed
+- The Target button, the keybinding and the "MobHunter" macro now run a longer macro: they drop a dead target, target the mob by its exact name when you have no target, stop if nothing was found, and otherwise mark it with the skull (`/tm 8`).
+
 ## [0.7.0] - 2026-11-07
 
 ### Changed

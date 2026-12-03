@@ -11,7 +11,7 @@ Type `/mobhunt <mob name>` and MobHunter tells you when that mob comes into rang
 | `/mobhunt window` | Show or hide the Hunt window (boxes for the mobs to hunt, "Add hunt", Start/Stop, status, the sound checkbox and the Target button; saved in `MobHunterDB`, hidden by default). |
 | `/mobhunt sound on\|off` | Turn the alert sound on or off (also a checkbox in the options; saved in `MobHunterDB`; default on). |
 | `/mobhunt button on\|off` | Show or hide the Target button in the Hunt window (saved in `MobHunterDB`; default on). |
-| `/mobhunt macro` | Creates a "MobHunter" character macro (`/target <matched name>`, kept up to date) to drag onto an action bar. `/click MobHunterTargetButton` was tried first and did nothing in the client. |
+| `/mobhunt macro` | Creates a "MobHunter" character macro (the targeting macro below, kept up to date) to drag onto an action bar. `/click MobHunterTargetButton` was tried first and did nothing in the client. |
 | `/mobhunt quests` | Lists the hunt targets suggested by your quest log (see Quest targets below). |
 | `/mobhunt debug` | Opens a copyable window with what the minimap probe can and can't do on this client (also saved as `lastDebug` in the SavedVariables file after `/reload`). |
 | `/mobhunt target` | Explains that a slash command can't target (protected) and points to `/mobhunt macro`. |
@@ -19,7 +19,15 @@ Type `/mobhunt <mob name>` and MobHunter tells you when that mob comes into rang
 When a match shows up you get a **sound**, a **chat and on-screen message**, a red **marker above the mob's
 nameplate**, and, if the mob is one of your minimap tracking dots, **MobHunter's icon drawn over its dot on the minimap**. A **Target
 button** appears on screen only while a matching mob is in targeting range (inside the Hunt window; drag the window with the left mouse button) and can be bound to a key under
-**Options > Keybindings > AddOns > MobHunter**. Pressing it runs `/target <the matched mob's full name>` (e.g. `/target Prairie Stalker` after `/mobhunt stalker`).
+**Options > Keybindings > AddOns > MobHunter**. Pressing it runs this macro for the matched mob's full name (e.g. `Prairie Stalker` after `/mobhunt stalker`):
+
+```
+/cleartarget [dead]
+/targetexact [noexists] Prairie Stalker
+/cleartarget [dead]
+/stopmacro [noexists]
+/tm 8
+```
 
 ![The Hunt window hunting four mobs at once, with the nameplate marker over a Witchwing Harpy and the Target button reading "Target Witchwing Harpy"](../docs/MobHunter_hunt_window.png)
 

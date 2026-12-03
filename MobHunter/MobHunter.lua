@@ -36,6 +36,18 @@ end
 -- An ordinary character macro ("MobHunter") that mirrors the button's text, for players who'd
 -- rather have a bar button. Macro text isn't protected, so it can be edited out of combat.
 local MACRO_NAME, MACRO_ICON = "MobHunter", 134400
+-- The macro that targets a mob: clear a dead target, pick the mob if nothing is targeted, drop it again if
+-- it is dead, stop if nothing is targeted, otherwise mark it with the skull (raid marker 8).
+local function targetMacro(name)
+    return table.concat({
+        "/cleartarget [dead]",
+        "/targetexact [noexists] " .. name,
+        "/cleartarget [dead]",
+        "/stopmacro [noexists]",
+        "/tm 8",
+    }, "\n")
+end
+
 local function syncMacro(create)
     if not (GetMacroIndexByName and EditMacro) then return false end
     local index = GetMacroIndexByName(MACRO_NAME)
@@ -46,7 +58,7 @@ local function syncMacro(create)
     end
     if not index or index == 0 then return false end
     local name = seenName or (hunted and hunted[1])
-    pcall(EditMacro, index, nil, nil, name and ("/target " .. name) or "/mobhunt")
+    pcall(EditMacro, index, nil, nil, name and targetMacro(name) or "/mobhunt")
     return true
 end
 
@@ -94,7 +106,7 @@ function applyMacro()
     syncMacro(false)
     button:SetAttribute("type", "macro")
     local name = seenName or (hunted and hunted[1])
-    button:SetAttribute("macrotext", name and ("/target " .. name) or "")
+    button:SetAttribute("macrotext", name and targetMacro(name) or "")
     button:SetText(name and ("Target " .. name) or "MobHunter")
     if seenToken and showButton() then button:Show() else button:Hide() end -- only while a match is in range
 end

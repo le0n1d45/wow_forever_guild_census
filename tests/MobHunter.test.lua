@@ -2,6 +2,10 @@
 -- small permissive fake client (any widget method is a no-op), so these prove the logic and
 -- that the file loads and handles a hunt without erroring, not that the real client agrees.
 return function()
+    -- The targeting macro, written out in full so a change to it has to change the tests too.
+    local function macroFor(name)
+        return "/cleartarget [dead]\n/targetexact [noexists] " .. name .. "\n/cleartarget [dead]\n/stopmacro [noexists]\n/tm 8"
+    end
     local function load(files)
         local ns = {}
         for _, file in ipairs(files) do loadAddonFile(ns, file, "MobHunter") end
@@ -601,7 +605,7 @@ return function()
             install()
             SlashCmdList["MOBHUNT"]("Defias Pillager")
             assertEqual(MobHunterTargetButton.attrs.type, "macro")
-            assertEqual(MobHunterTargetButton.attrs.macrotext, "/target defias pillager")
+            assertEqual(MobHunterTargetButton.attrs.macrotext, macroFor("defias pillager"))
             assertEqual(MobHunterTargetButton.shown, false) -- nothing in range yet
             SlashCmdList["MOBHUNT"]("stop")
             assertEqual(MobHunterTargetButton.attrs.macrotext, "")
@@ -620,11 +624,11 @@ return function()
         test("once a mob is seen the button targets its full name, not the typed text", function()
             install({ plates = { { unitToken = "nameplate2" } }, names = { nameplate2 = "Defias Pillager" } })
             SlashCmdList["MOBHUNT"]("pillager")
-            assertEqual(MobHunterTargetButton.attrs.macrotext, "/target Defias Pillager")
+            assertEqual(MobHunterTargetButton.attrs.macrotext, macroFor("Defias Pillager"))
             assertEqual(MobHunterTargetButton.shown, true)
             local frame = MobHunterEventFrame
             frame.scripts.OnEvent(frame, "NAME_PLATE_UNIT_REMOVED", "nameplate2")
-            assertEqual(MobHunterTargetButton.attrs.macrotext, "/target pillager")
+            assertEqual(MobHunterTargetButton.attrs.macrotext, macroFor("pillager"))
             assertEqual(MobHunterTargetButton.shown, false)
         end)
 
@@ -684,7 +688,7 @@ return function()
             assertEqual(MobHunterDB.showButton, false)
             SlashCmdList["MOBHUNT"]("pillager")
             assertEqual(MobHunterTargetButton.shown, false)
-            assertEqual(MobHunterTargetButton.attrs.macrotext, "/target Defias Pillager") -- /click still works
+            assertEqual(MobHunterTargetButton.attrs.macrotext, macroFor("Defias Pillager")) -- /click still works
             SlashCmdList["MOBHUNT"]("button on")
             assertEqual(MobHunterTargetButton.shown, true)
             MobHunterDB = nil
@@ -705,7 +709,7 @@ return function()
             SlashCmdList["MOBHUNT"]("macro")
             assertEqual(macros.MobHunter, "/mobhunt")
             SlashCmdList["MOBHUNT"]("stalker")
-            assertEqual(macros.MobHunter, "/target Prairie Stalker")
+            assertEqual(macros.MobHunter, macroFor("Prairie Stalker"))
             SlashCmdList["MOBHUNT"]("stop")
             assertEqual(macros.MobHunter, "/mobhunt")
             GetMacroIndexByName, CreateMacro, EditMacro = nil, nil, nil
@@ -773,14 +777,14 @@ return function()
             for _, f in ipairs(frames) do if f.scripts and f.scripts.OnEnterPressed then edit = f end end
             rawset(edit, "GetText", function() return "  Prairie Stalker " end)
             edit.scripts.OnEnterPressed(edit)
-            assertEqual(MobHunterTargetButton.attrs.macrotext, "/target Prairie Stalker")
+            assertEqual(MobHunterTargetButton.attrs.macrotext, macroFor("Prairie Stalker"))
             assertEqual(MobHunterTargetButton.shown, true)
 
             -- unticking "Target button in the Hunt window" hides it but the macro stays armed
             rawset(c.showButton, "GetChecked", function() return false end)
             c.showButton.scripts.OnClick(c.showButton)
             assertEqual(MobHunterTargetButton.shown, false)
-            assertEqual(MobHunterTargetButton.attrs.macrotext, "/target Prairie Stalker")
+            assertEqual(MobHunterTargetButton.attrs.macrotext, macroFor("Prairie Stalker"))
 
             -- the macro button creates the MobHunter macro, like /mobhunt macro
             local macros = {}
@@ -913,7 +917,7 @@ return function()
             local mh, frame = loaded()
             frame.scripts.OnEvent(frame, "QUEST_LOG_UPDATE")
             mh.MobHunter.AddHunt("Captain Fairmount")
-            assertEqual(MobHunterTargetButton.attrs.macrotext, "/target captain fairmount")
+            assertEqual(MobHunterTargetButton.attrs.macrotext, macroFor("captain fairmount"))
             SlashCmdList["MOBHUNT"]("stop")
             C_QuestLog, MobHunterDB = nil, nil
         end)
@@ -1020,7 +1024,7 @@ return function()
             -- fire PLAYER_REGEN_ENABLED through the handler the addon registered
             local frame = MobHunterEventFrame
             frame.scripts.OnEvent(frame, "PLAYER_REGEN_ENABLED")
-            assertEqual(MobHunterTargetButton.attrs.macrotext, "/target wolf")
+            assertEqual(MobHunterTargetButton.attrs.macrotext, macroFor("wolf"))
         end)
 
         test("/mobhunt with no name reports status without erroring", function()
