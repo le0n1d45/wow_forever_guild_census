@@ -23,7 +23,7 @@ button** appears on screen only while a matching mob is in targeting range (insi
 
 ```
 /cleartarget [dead]
-/targetexact [noexists] Prairie Stalker
+/target [noexists] Prairie Stalker
 /cleartarget [dead]
 /stopmacro [noexists]
 /tm 8

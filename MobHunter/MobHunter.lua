@@ -41,7 +41,7 @@ local MACRO_NAME, MACRO_ICON = "MobHunter", 134400
 local function targetMacro(name)
     return table.concat({
         "/cleartarget [dead]",
-        "/targetexact [noexists] " .. name,
+        "/target [noexists] " .. name,
         "/cleartarget [dead]",
         "/stopmacro [noexists]",
         "/tm 8",

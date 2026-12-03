@@ -4,7 +4,7 @@
 return function()
     -- The targeting macro, written out in full so a change to it has to change the tests too.
     local function macroFor(name)
-        return "/cleartarget [dead]\n/targetexact [noexists] " .. name .. "\n/cleartarget [dead]\n/stopmacro [noexists]\n/tm 8"
+        return "/cleartarget [dead]\n/target [noexists] " .. name .. "\n/cleartarget [dead]\n/stopmacro [noexists]\n/tm 8"
     end
     local function load(files)
         local ns = {}
