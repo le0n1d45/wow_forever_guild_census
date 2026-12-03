@@ -7,6 +7,8 @@ version is `## Version` in `MobHunter/MobHunter.toc`).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-03
+
 ### Changed
 - The Target button, the keybinding and the "MobHunter" macro now run a longer macro: they drop a dead target, target the mob by its exact name when you have no target, stop if nothing was found, and otherwise mark it with the skull (`/tm 8`).
 
