@@ -9,7 +9,9 @@ How to use it:
 1. **Summary field:** paste the single line under "Summary" below (CurseForge limits it to about 250
    characters).
 2. **Description field:** paste everything under "Description" below, between the two `---` lines.
-3. **Icon:** `assets/findmycursor-icon.png` (or `.jpg`) in the repo root.
+3. **Screenshots:** CurseForge can't show images stored in this repo, so upload them to the project gallery:
+   `FindMyCursor/screenshots/setup_window.png` (the setup window) and `FindMyCursor/screenshots/rainbow_ping.png` (a ping).
+4. **Icon:** `assets/findmycursor-icon.png` (or `.jpg`) in the repo root.
 
 ## Summary
 

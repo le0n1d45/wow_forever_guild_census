@@ -16,6 +16,10 @@ everything disappears.
 
 *Real client, Forever: a three-ring ping in custom colours, with the dot on the cursor.*
 
+![The FindMyCursor setup window: the hotkey bound to Middle Mouse, eight rings, a size slider, one colour swatch per ring, and the Test ping, Colours to black and Rainbow buttons](screenshots/setup_window.png)
+
+*Real client, Forever: the setup window with the Rainbow colours applied to eight rings.*
+
 ## Setting the hotkey
 
 - **First time the addon loads**, the setup window opens by itself. Click the **Hotkey** button, then press the key or
