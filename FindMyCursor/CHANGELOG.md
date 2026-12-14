@@ -7,6 +7,8 @@ version is `## Version` in `FindMyCursor/FindMyCursor.toc`).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 - A setup window opens the first time the addon loads: click the Hotkey button and press a key to bind it, and set the rings, size and colours. `/findmycursor setup` opens it again. The same controls are on the options page.
 - Every later load, while no hotkey is bound, a chat message says so and how to bind one.

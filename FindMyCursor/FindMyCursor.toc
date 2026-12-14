@@ -2,7 +2,7 @@
 ## Title: FindMyCursor
 ## Notes: Press a key to ping a sonar-style set of shrinking black rings around your mouse cursor. /findmycursor
 ## Author: Le0n1d45
-## Version: 0.0.1
+## Version: 1.0.0
 ## X-License: MIT
 ## SavedVariables: FindMyCursorDB
 ## IconTexture: Interface\AddOns\FindMyCursor\icon
