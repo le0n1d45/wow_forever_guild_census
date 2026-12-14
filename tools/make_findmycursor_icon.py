@@ -35,7 +35,7 @@ def main(argv):
     args = list(argv)
     preview_dir = base.take_option(args, "--preview-dir")
     size = int(base.take_option(args, "--size") or base.SIZE)
-    out_dir = Path(args[0]) if args else Path(__file__).resolve().parent.parent / "FindMyCursor"
+    out_dir = Path(args[0]) if args else Path(__file__).resolve().parent.parent / "FindMyCursor-Forever"
 
     # The base tile has a pie chart; draw our own background instead of its pie.
     base.PIE_RADIUS = 0.0

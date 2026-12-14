@@ -1,4 +1,4 @@
-name: FindMyCursor Release
+name: FindMyCursor-Forever Release
 
 # Run by hand from the Actions tab. Finds the latest tag, bumps the version, writes it to
 # the TOC and moves the changelog's Unreleased entries under the new version, tags the commit and
@@ -80,11 +80,11 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          sed -i "s/^## Version:.*/## Version: $VERSION/" FindMyCursor/FindMyCursor.toc
-          grep -x "## Version: $VERSION" FindMyCursor/FindMyCursor.toc
+          sed -i "s/^## Version:.*/## Version: $VERSION/" FindMyCursor-Forever/FindMyCursor-Forever.toc
+          grep -x "## Version: $VERSION" FindMyCursor-Forever/FindMyCursor-Forever.toc
           # The release notes are this version's changelog entries; the Unreleased ones move under
           # the new version heading and are committed with the TOC bump below.
-          python3 tools/release_changelog.py FindMyCursor/CHANGELOG.md "$VERSION" "$RUNNER_TEMP/release-notes.md" \
+          python3 tools/release_changelog.py FindMyCursor-Forever/CHANGELOG.md "$VERSION" "$RUNNER_TEMP/release-notes.md" \
             || echo "No changelog entries for $VERSION, the release will use generated notes"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -99,7 +99,7 @@ jobs:
           git tag "$TAG_PREFIX$VERSION"
           git push origin HEAD:main "$TAG_PREFIX$VERSION"
 
-      # Zips are named for the version and keep FindMyCursor/ as the top-level folder.
+      # Zips are named for the version and keep FindMyCursor-Forever/ as the top-level folder.
       - name: Build release zips
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -107,8 +107,8 @@ jobs:
           mkdir release
           for flavor in "Forever 16001" "Retail 120105"; do
             set -- $flavor
-            tools/stage_addon.sh "$2" "stage/$1" FindMyCursor
-            (cd "stage/$1" && zip -qr "$GITHUB_WORKSPACE/release/FindMyCursor-$1-$VERSION.zip" FindMyCursor)
+            tools/stage_addon.sh "$2" "stage/$1" FindMyCursor-Forever
+            (cd "stage/$1" && zip -qr "$GITHUB_WORKSPACE/release/FindMyCursor-Forever-$1-$VERSION.zip" FindMyCursor-Forever)
           done
           ls -l release
 
@@ -128,5 +128,5 @@ jobs:
             notes=(--generate-notes ${PREVIOUS_TAG:+--notes-start-tag "$PREVIOUS_TAG"})
           fi
           gh release create "$TAG_PREFIX$VERSION" release/*.zip \
-            --title "FindMyCursor $VERSION" \
+            --title "FindMyCursor-Forever $VERSION" \
             "${notes[@]}"

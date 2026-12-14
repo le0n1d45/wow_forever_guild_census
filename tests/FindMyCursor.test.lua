@@ -3,7 +3,7 @@
 -- draw without erroring, not that the real client agrees.
 return function()
     local function loadFiles(ns, files)
-        for _, file in ipairs(files) do loadAddonFile(ns, file, "FindMyCursor") end
+        for _, file in ipairs(files) do loadAddonFile(ns, file, "FindMyCursor-Forever") end
         return ns
     end
     local Ping = loadFiles({}, { "Ping.lua" }).Ping
@@ -227,7 +227,7 @@ return function()
         local function loaded()
             local ns = install()
             loadedNs = ns
-            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor")
+            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor-Forever")
             return ns
         end
         local function controls_capture() return FindMyCursorSetup.content.controls.capture end
@@ -245,6 +245,7 @@ return function()
             assert(SlashCmdList["FINDMYCURSOR"])
             assertEqual(SLASH_FINDMYCURSOR1, "/findmycursor")
             assertEqual(SLASH_FINDMYCURSOR2, "/fmc")
+            assertEqual(SLASH_FINDMYCURSOR3, "/fmcf")
             assertEqual(_G["BINDING_NAME_FINDMYCURSOR_PING"], "Ping the mouse cursor")
             assertEqual(type(FindMyCursor_Ping), "function")
         end)
@@ -257,7 +258,7 @@ return function()
         test("keeps settings the player already saved", function()
             install()
             FindMyCursorDB = { rings = 6, size = 80 }
-            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor")
+            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor-Forever")
             assertEqual(FindMyCursorDB, { rings = 6, size = 80 })
         end)
 
@@ -353,13 +354,13 @@ return function()
         test("later loads print how to bind a key while none is bound, and do not open the window", function()
             install()
             FindMyCursorDB = { rings = 4, size = 120, setupShown = true }
-            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor")
+            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor-Forever")
             enterWorld()
             assertEqual(FindMyCursorSetup, nil)
             assertEqual(#printed, 1)
             assert(printed[1]:find("no hotkey is bound", 1, true))
             assert(printed[1]:find("/findmycursor setup", 1, true))
-            assert(printed[1]:find("Keybindings > AddOns", 1, true))
+            assert(printed[1]:find("Keybindings > AddOns > FindMyCursor-Forever", 1, true))
             assert(printed[1]:find("/findmycursor ping", 1, true))
         end)
 
@@ -367,7 +368,7 @@ return function()
             install()
             FindMyCursorDB = { setupShown = true }
             bindings["F"] = "FINDMYCURSOR_PING"
-            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor")
+            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor-Forever")
             enterWorld()
             assertEqual(#printed, 0)
         end)

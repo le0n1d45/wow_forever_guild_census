@@ -1,11 +1,11 @@
 ## Interface: 16001
-## Title: FindMyCursor
+## Title: FindMyCursor-Forever
 ## Notes: Press a key to ping a sonar-style set of shrinking black rings around your mouse cursor. /findmycursor
 ## Author: Le0n1d45
 ## Version: 1.0.0
 ## X-License: MIT
 ## SavedVariables: FindMyCursorDB
-## IconTexture: Interface\AddOns\FindMyCursor\icon
+## IconTexture: Interface\AddOns\FindMyCursor-Forever\icon
 
 Keys.lua
 Ping.lua

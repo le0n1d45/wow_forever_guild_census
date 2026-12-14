@@ -129,7 +129,7 @@ local function buildContent(parent, top)
     -- Rings and size.
     local function addSlider(key, text, y, low, high, onChange)
         sliderCount = sliderCount + 1
-        local name = addonName .. "Slider" .. sliderCount -- the slider template wants a unique global name
+        local name = "FindMyCursorSlider" .. sliderCount -- the slider template wants a unique global name
         local slider = CreateFrame("Slider", name, parent, "OptionsSliderTemplate")
         slider:SetPoint("TOPLEFT", 20, y)
         slider:SetWidth(220)
@@ -239,11 +239,11 @@ local function buildContent(parent, top)
 end
 
 local function buildPanel()
-    local panel = CreateFrame("Frame", addonName .. "OptionsPanel")
-    panel.name = "FindMyCursor"
+    local panel = CreateFrame("Frame", "FindMyCursorOptionsPanel")
+    panel.name = "FindMyCursor-Forever"
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("FindMyCursor")
+    title:SetText("FindMyCursor-Forever")
     panel.content = buildContent(panel, -50)
     panel.controls = panel.content.controls
     panel.OnDefault = function()
@@ -281,7 +281,7 @@ end
 -- The small setup window: the same controls, in a window of their own.
 function Options.OpenSetup()
     if not setupWindow then
-        local window = CreateFrame("Frame", addonName .. "Setup", UIParent, "BasicFrameTemplateWithInset")
+        local window = CreateFrame("Frame", "FindMyCursorSetup", UIParent, "BasicFrameTemplateWithInset")
         window:SetSize(440, 420)
         window:SetPoint("CENTER")
         window:SetFrameStrata("DIALOG")
@@ -290,7 +290,7 @@ function Options.OpenSetup()
         window:RegisterForDrag("LeftButton")
         window:SetScript("OnDragStart", function(self) self:StartMoving() end)
         window:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
-        if window.TitleText then window.TitleText:SetText("FindMyCursor setup") end
+        if window.TitleText then window.TitleText:SetText("FindMyCursor-Forever setup") end
         window.content = buildContent(window, -40)
         local done = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
         done:SetSize(100, 24)
@@ -299,7 +299,7 @@ function Options.OpenSetup()
         done:SetScript("OnClick", function() window:Hide() end)
         window.done = done
         window:SetScript("OnShow", function(self) self.content.Refresh() end)
-        if UISpecialFrames then table.insert(UISpecialFrames, addonName .. "Setup") end
+        if UISpecialFrames then table.insert(UISpecialFrames, "FindMyCursorSetup") end
         setupWindow = window
         Options.setupWindow = window
     end

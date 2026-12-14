@@ -203,8 +203,8 @@ reported for every guild member regardless of the alts/mains filters.
   when sold to a vendor (or on the Auction House), filtered by recipes you know, can learn from a trainer, or all.
   See [CrafterArbitrage/README.md](CrafterArbitrage/README.md). Not yet tried on the real client. The build and
   release workflows package it.
-- **FindMyCursor** (`FindMyCursor/`): bind a key and black sonar rings shrink onto your mouse cursor, ending in a dot,
-  then vanish after one second. See [FindMyCursor/README.md](FindMyCursor/README.md). Not yet tried on the real
+- **FindMyCursor-Forever** (`FindMyCursor-Forever/`): bind a key and black sonar rings shrink onto your mouse cursor, ending in a dot,
+  then vanish after one second. See [FindMyCursor-Forever/README.md](FindMyCursor-Forever/README.md). Not yet tried on the real
   client. The build and release workflows package it.
 
 ## Development
@@ -212,7 +212,7 @@ reported for every guild member regardless of the alts/mains filters.
 - **Tests:** `lua tests/run.lua` (Lua 5.1) runs note-parsing and census tests plus headless UI tests
   against a strict WoW widget stub (`tests/wow_stub.lua`). The stub checks logic and widget-method
   names; it does not check rendering or Forever API compatibility.
-- **Builds:** `.github/workflows/build.yml` publishes Forever and Retail artifacts for Guild Census, MobHunter, CrafterArbitrage and FindMyCursor
+- **Builds:** `.github/workflows/build.yml` publishes Forever and Retail artifacts for Guild Census, MobHunter, CrafterArbitrage and FindMyCursor-Forever
   (`GuildCensus-Forever-N`, `MobHunter-Retail-N`, ...) and keeps the newest 5 of each.
 - **Releases:** run **Actions > GuildCensus Release > Run workflow** by hand (it never runs on its own). It takes the
   newest `guildcensus-X.Y.Z` tag (or, for the first run, the newest older plain `X.Y.Z` tag), bumps minor/patch/major (or uses a version you type), sets `## Version` in the TOC,
@@ -220,12 +220,12 @@ reported for every guild member regardless of the alts/mains filters.
   `GuildCensus-Retail-<version>.zip`. It only runs from `main` and runs the tests first.
   **Actions > MobHunter Release** does the same for MobHunter (tags `mobhunter-<version>`, zips
   `MobHunter-<flavor>-<version>.zip`, version in `MobHunter/MobHunter.toc`, starting from 0.1.0).
-  **Actions > CrafterArbitrage Release** does the same for CrafterArbitrage (tags `crafterarbitrage-<version>`), and **Actions > FindMyCursor Release** for FindMyCursor (tags `findmycursor-<version>`).
+  **Actions > CrafterArbitrage Release** does the same for CrafterArbitrage (tags `crafterarbitrage-<version>`), and **Actions > FindMyCursor-Forever Release** for FindMyCursor-Forever (tags `findmycursor-<version>`, a prefix kept from before the rename).
   Release runs
   are queued one at a time because they all push to `main`.
 - **Icon:** `tools/make_icon.py` regenerates `GuildCensus/icon.tga`, `tools/make_crafterarbitrage_icon.py`
   regenerates `CrafterArbitrage/icon.tga`, and `tools/make_mobhunter_icon.py`
-  regenerates `MobHunter/icon.tga`, `tools/make_findmycursor_icon.py` regenerates `FindMyCursor/icon.tga` (plus `assets/mobhunter-icon.png` with `--preview-dir assets --size 512`). Add `--size N --jpeg PATH` (needs
+  regenerates `MobHunter/icon.tga`, `tools/make_findmycursor_icon.py` regenerates `FindMyCursor-Forever/icon.tga` (plus `assets/mobhunter-icon.png` with `--preview-dir assets --size 512`). Add `--size N --jpeg PATH` (needs
   Pillow) for a larger JPEG; the repo's copies are in `assets/`.
 - **Client notes:** WoW runs Lua 5.1; use `C_Spell` / `C_Item` rather than removed globals, don't
   register `COMBAT_LOG_EVENT_UNFILTERED`, and guard values with `issecretvalue`.

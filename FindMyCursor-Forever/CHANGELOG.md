@@ -1,11 +1,14 @@
 # Changelog
 
-All notable changes to FindMyCursor are recorded here, newest first. The format follows
+All notable changes to FindMyCursor-Forever are recorded here, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add an entry under **Unreleased** with every
 user-visible change to this addon, and move it under a version heading when that version is released (the
-version is `## Version` in `FindMyCursor/FindMyCursor.toc`).
+version is `## Version` in `FindMyCursor-Forever/FindMyCursor-Forever.toc`).
 
 ## [Unreleased]
+
+### Changed
+- Renamed to FindMyCursor-Forever, because an addon called FindMyCursor already exists on CurseForge. The slash command is still `/findmycursor` (and `/fmc`), and there is a new short form `/fmcf`. If you tried an earlier build, delete the old `FindMyCursor` folder from your AddOns folder; your settings carry over.
 
 ## [1.0.0] - 2026-12-14
 

@@ -1,5 +1,7 @@
 local addonName, ns = ...
 
+-- (The folder is FindMyCursor-Forever, because the name FindMyCursor is taken on CurseForge. Global names
+-- such as FindMyCursorDB and the frame names keep the short form, since a hyphen can't be in a variable name.)
 -- Press the bound key (or type /findmycursor) and black rings shrink onto the mouse cursor,
 -- leaving a dot, then disappear one second after the key press. The rings are drawn with Line
 -- objects (like Guild Census's pie charts), so the addon needs no texture files.
@@ -82,7 +84,7 @@ local function makeLine()
 end
 
 local function createCanvas()
-    canvas = CreateFrame("Frame", addonName .. "Canvas", UIParent)
+    canvas = CreateFrame("Frame", "FindMyCursorCanvas", UIParent)
     canvas:SetAllPoints(UIParent)
     canvas:SetFrameStrata("TOOLTIP")
     canvas:Hide()
@@ -172,7 +174,7 @@ function FindMyCursor_Ping()
     draw()
 end
 
-_G["BINDING_HEADER_FINDMYCURSOR"] = "FindMyCursor"
+_G["BINDING_HEADER_FINDMYCURSOR"] = "FindMyCursor-Forever"
 _G["BINDING_NAME_FINDMYCURSOR_PING"] = "Ping the mouse cursor"
 
 -- Once the player is in the world (the key bindings are loaded by then): the first time the
@@ -183,12 +185,12 @@ local function onEnteringWorld()
         if ns.Options and ns.Options.OpenSetup then ns.Options.OpenSetup() end
     elseif not getHotkey() then
         say("no hotkey is bound yet, so the ping can't be used from the keyboard. Type |cffffff00/findmycursor setup|r to choose one, "
-            .. "or bind \"Ping the mouse cursor\" under Options > Keybindings > AddOns > FindMyCursor. "
+            .. "or bind \"Ping the mouse cursor\" under Options > Keybindings > AddOns > FindMyCursor-Forever. "
             .. "In a macro, use |cffffff00/findmycursor ping|r.")
     end
 end
 
-local frame = CreateFrame("Frame", addonName .. "EventFrame")
+local frame = CreateFrame("Frame", "FindMyCursorEventFrame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, loadedName)
     if event == "PLAYER_ENTERING_WORLD" then
@@ -207,6 +209,7 @@ end)
 
 SLASH_FINDMYCURSOR1 = "/findmycursor"
 SLASH_FINDMYCURSOR2 = "/fmc"
+SLASH_FINDMYCURSOR3 = "/fmcf"
 SlashCmdList["FINDMYCURSOR"] = function(msg)
     local command = ns.Ping.ParseCommand(msg)
     if command.action == "ping" then

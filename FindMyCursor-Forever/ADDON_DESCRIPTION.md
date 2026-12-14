@@ -10,7 +10,7 @@ How to use it:
    characters).
 2. **Description field:** paste everything under "Description" below, between the two `---` lines.
 3. **Screenshots:** CurseForge can't show images stored in this repo, so upload them to the project gallery:
-   `FindMyCursor/screenshots/setup_window.png` (the setup window) and `FindMyCursor/screenshots/rainbow_ping.png` (a ping).
+   `FindMyCursor-Forever/screenshots/setup_window.png` (the setup window) and `FindMyCursor-Forever/screenshots/rainbow_ping.png` (a ping).
 4. **Icon:** `assets/findmycursor-icon.png` (or `.jpg`) in the repo root.
 
 ## Summary
@@ -21,12 +21,12 @@ Lost your mouse cursor in the middle of a fight? Press a key and sonar rings (bl
 
 ---
 
-# FindMyCursor
+# FindMyCursor-Forever
 
 **Never lose your mouse cursor in a busy fight again.**
 
 With spell effects flying everywhere, it is easy to lose track of where your cursor is. Press a key and
-FindMyCursor draws **black rings around your cursor that shrink onto it like a sonar ping**, ending in a **dot
+FindMyCursor-Forever draws **black rings around your cursor that shrink onto it like a sonar ping**, ending in a **dot
 right on the cursor**. **One second** after you press the key, it all disappears.
 
 ## How to use it
@@ -36,12 +36,12 @@ right on the cursor**. **One second** after you press the key, it all disappears
 2. Press your key whenever you've lost your cursor.
 3. Closed the window without choosing a key? The addon reminds you in chat at login until one is bound. Type
    **/findmycursor setup** to open it again, or bind **Ping the mouse cursor** under **Options > Keybindings >
-   AddOns > FindMyCursor**.
+   AddOns > FindMyCursor-Forever**.
 4. Prefer a macro? Use **/findmycursor ping**.
 
 ## Settings
 
-Open **Options > AddOns > FindMyCursor**, or type **/findmycursor setup**:
+Open **Options > AddOns > FindMyCursor-Forever**, or type **/findmycursor setup**:
 
 - **Hotkey:** click, then press the key or combination. **Clear** removes it.
 - **Rings:** how many rings appear, 1 to 8 (default 4). Also `/findmycursor rings <n>`.

@@ -1,16 +1,18 @@
-# FindMyCursor
+# FindMyCursor-Forever
 
-Lose your mouse cursor in the middle of a fight? Press a key and FindMyCursor draws black rings that
+*(The addon is named FindMyCursor-Forever because another addon on CurseForge already uses FindMyCursor. The slash commands, `/findmycursor`, and the saved-variables name `FindMyCursorDB` stay as they were.)*
+
+Lose your mouse cursor in the middle of a fight? Press a key and FindMyCursor-Forever draws black rings that
 shrink onto it like a sonar ping, ending in a dot on the cursor. One second after the key press
 everything disappears.
 
 | Command | What it does |
 | --- | --- |
-| `/findmycursor ping` (or `/findmycursor`, `/fmc`) | Ping now, the same as the key. Use it in a macro: `/findmycursor ping`. Capitals don't matter. |
+| `/findmycursor ping` (or `/findmycursor`, `/fmc`, `/fmcf`) | Ping now, the same as the key. Use it in a macro: `/findmycursor ping`. Capitals don't matter. |
 | `/findmycursor setup` | Opens the setup window: hotkey, rings, size and ring colours. |
 | `/findmycursor rings <n>` | How many rings the ping uses, 1 to 8 (default 4). |
 | `/findmycursor size <n>` | The outer radius of the ping in UI units, 40 to 300 (default 120). |
-| `/findmycursor options` | Opens the same controls on the options page (Options > AddOns > FindMyCursor). |
+| `/findmycursor options` | Opens the same controls on the options page (Options > AddOns > FindMyCursor-Forever). |
 
 ![A rainbow ping around the cursor: orange, red and blue rings shrinking onto a black dot](screenshots/rainbow_ping.png)
 
@@ -26,7 +28,7 @@ everything disappears.
   key combination you want (Esc or a left/right click cancels; **Clear** unbinds). A middle or extra mouse button works too.
   The window also has the rings, size and colour settings and a **Test ping** button.
 - **Every later load** while no key is bound, a chat message says so and tells you how to bind one
-  (`/findmycursor setup`, or Options > Keybindings > AddOns > FindMyCursor > Ping the mouse cursor).
+  (`/findmycursor setup`, or Options > Keybindings > AddOns > FindMyCursor-Forever > Ping the mouse cursor).
 - The key is stored as an ordinary game key binding (`FINDMYCURSOR_PING`), so it also shows in the Keybindings
   window. Binding a key that already does something replaces it, and the chat message names what it replaced.
   Key bindings can't be changed in combat. While the Hotkey button is waiting for a key it holds the keyboard, and it lets go after one key, Esc, a click, closing the window, or 10 seconds. There is no default key.
