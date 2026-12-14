@@ -24,6 +24,8 @@ jobs:
           - { addon: MobHunter, flavor: Retail, interface: "120105" }
           - { addon: CrafterArbitrage, flavor: Forever, interface: "16001" }
           - { addon: CrafterArbitrage, flavor: Retail, interface: "120105" }
+          - { addon: FindMyCursor, flavor: Forever, interface: "16001" }
+          - { addon: FindMyCursor, flavor: Retail, interface: "120105" }
     env:
       ARTIFACT_PREFIX: ${{ matrix.addon }}-${{ matrix.flavor }}-
     steps:

@@ -68,6 +68,8 @@ dofile("tests/CrafterArbitrageUI.test.lua")()
 
 dofile("tests/MobHunter.test.lua")()
 
+dofile("tests/FindMyCursor.test.lua")()
+
 dofile("tests/ReleaseChangelog.test.lua")()
 
 print(string.format("\n%d passed, %d failed", passed, failures))

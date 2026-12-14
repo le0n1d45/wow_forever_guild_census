@@ -1,0 +1,3 @@
+<Bindings>
+    <Binding name="FINDMYCURSOR_PING" header="FINDMYCURSOR" category="ADDONS">FindMyCursor_Ping()</Binding>
+</Bindings>
