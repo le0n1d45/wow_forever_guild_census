@@ -230,6 +230,7 @@ return function()
             FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor")
             return ns
         end
+        local function controls_capture() return FindMyCursorSetup.content.controls.capture end
         local function enterWorld()
             FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "PLAYER_ENTERING_WORLD")
         end
@@ -387,13 +388,52 @@ return function()
             button.scripts.OnClick(button, "LeftButton")
             assertEqual(button.text, "Press a key...")
             held.ctrl, held.shift = true, true
-            button.scripts.OnKeyDown(button, "LSHIFT") -- a modifier alone changes nothing
+            controls_capture(button).scripts.OnKeyDown(controls_capture(button), "LSHIFT") -- a modifier alone changes nothing
             assertEqual(next(bindings), nil)
-            button.scripts.OnKeyDown(button, "F")
+            controls_capture(button).scripts.OnKeyDown(controls_capture(button), "F")
             assertEqual(bindings["CTRL-SHIFT-F"], "FINDMYCURSOR_PING")
             assertEqual(saved, 1)
             assertEqual(button.text, "<CTRL-SHIFT-F>")
             assert(printed[#printed]:find("hotkey set to", 1, true))
+        end)
+
+        test("the keyboard is only grabbed while capturing, and always given back", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local controls = FindMyCursorSetup.content.controls
+            assertEqual(controls.capture.shown, false)
+            controls.hotkey.scripts.OnClick(controls.hotkey, "LeftButton")
+            assertEqual(controls.capture.shown, true)
+            controls.capture.scripts.OnKeyDown(controls.capture, "F")
+            assertEqual(controls.capture.shown, false)
+            controls.hotkey.scripts.OnClick(controls.hotkey, "LeftButton")
+            controls.capture.scripts.OnKeyDown(controls.capture, "ESCAPE")
+            assertEqual(controls.capture.shown, false)
+        end)
+
+        test("an error while binding still gives the keyboard back", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local controls = FindMyCursorSetup.content.controls
+            SetBinding = function() error("boom") end
+            controls.hotkey.scripts.OnClick(controls.hotkey, "LeftButton")
+            controls.capture.scripts.OnKeyDown(controls.capture, "F")
+            assertEqual(controls.capture.shown, false)
+            assert(printed[#printed]:find("couldn't set the hotkey", 1, true))
+            assert(printed[#printed]:find("boom", 1, true))
+            assertEqual(controls.hotkey.text, "Not set")
+        end)
+
+        test("a capture nobody finishes gives up after ten seconds", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local controls = FindMyCursorSetup.content.controls
+            controls.hotkey.scripts.OnClick(controls.hotkey, "LeftButton")
+            controls.capture.scripts.OnUpdate(controls.capture, 9)
+            assertEqual(controls.capture.shown, true)
+            controls.capture.scripts.OnUpdate(controls.capture, 1.5)
+            assertEqual(controls.capture.shown, false)
+            assertEqual(controls.hotkey.text, "Not set")
         end)
 
         test("binding a new key replaces the old one and says what the new key used to do", function()
@@ -413,7 +453,7 @@ return function()
             SlashCmdList["FINDMYCURSOR"]("setup")
             local button = FindMyCursorSetup.content.controls.hotkey
             button.scripts.OnClick(button, "LeftButton")
-            button.scripts.OnKeyDown(button, "ESCAPE")
+            controls_capture(button).scripts.OnKeyDown(controls_capture(button), "ESCAPE")
             assertEqual(button.text, "Not set")
             assertEqual(next(bindings), nil)
             button.scripts.OnClick(button, "LeftButton")
@@ -428,7 +468,7 @@ return function()
             loaded()
             SlashCmdList["FINDMYCURSOR"]("setup")
             local controls = FindMyCursorSetup.content.controls
-            controls.hotkey.scripts.OnKeyDown(controls.hotkey, "F")
+            controls.capture.scripts.OnKeyDown(controls.capture, "F")
             assertEqual(next(bindings), nil)
             bindings["F"] = "FINDMYCURSOR_PING"
             controls.clearHotkey.scripts.OnClick(controls.clearHotkey)

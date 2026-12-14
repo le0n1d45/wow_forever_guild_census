@@ -12,6 +12,10 @@ everything disappears.
 | `/findmycursor size <n>` | The outer radius of the ping in UI units, 40 to 300 (default 120). |
 | `/findmycursor options` | Opens the same controls on the options page (Options > AddOns > FindMyCursor). |
 
+![A rainbow ping around the cursor: orange, red and blue rings shrinking onto a black dot](screenshots/rainbow_ping.png)
+
+*Real client, Forever: a three-ring ping in custom colours, with the dot on the cursor.*
+
 ## Setting the hotkey
 
 - **First time the addon loads**, the setup window opens by itself. Click the **Hotkey** button, then press the key or
@@ -21,7 +25,7 @@ everything disappears.
   (`/findmycursor setup`, or Options > Keybindings > AddOns > FindMyCursor > Ping the mouse cursor).
 - The key is stored as an ordinary game key binding (`FINDMYCURSOR_PING`), so it also shows in the Keybindings
   window. Binding a key that already does something replaces it, and the chat message names what it replaced.
-  Key bindings can't be changed in combat. There is no default key.
+  Key bindings can't be changed in combat. While the Hotkey button is waiting for a key it holds the keyboard, and it lets go after one key, Esc, a click, closing the window, or 10 seconds. There is no default key.
 
 ## Ring colours
 

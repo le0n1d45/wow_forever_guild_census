@@ -64,43 +64,62 @@ local function buildContent(parent, top)
     content.controls.clearHotkey = clearButton
     label("Click the button, then press the key or key combination you want. Esc cancels.", 16, top - 32, "GameFontNormalSmall")
 
-    local capturing = false
+    -- Key capture. A frame that is hidden unless we are listening does the grabbing, because a hidden
+    -- frame can never hold on to the keyboard: whatever goes wrong, hiding it gives every key back.
+    -- The capture ends at once on a key, Esc, a click, the window closing, or after CAPTURE_SECONDS.
+    local CAPTURE_SECONDS = 10
+    local capturing, waited = false, 0
+    local capture = CreateFrame("Frame", nil, parent)
+    capture:EnableKeyboard(true)
+    if capture.SetPropagateKeyboardInput then capture:SetPropagateKeyboardInput(false) end
+    capture:Hide()
+    content.controls.capture = capture
+
     local function refreshKey()
         local text = FMC.GetHotkey()
         keyButton:SetText(capturing and "Press a key..." or (text or "Not set"))
     end
     local function stopCapture()
         capturing = false
-        keyButton:EnableKeyboard(false)
+        capture:Hide()
         refreshKey()
     end
-    local function apply(key)
-        local ok, info = FMC.SetHotkey(key)
-        if ok then
-            say("hotkey set to |cffffff00" .. FMC.GetHotkey() .. "|r." .. (info and (" It replaced " .. info .. ".") or ""))
-        else
-            say(info)
-        end
+    -- Ends the capture first, then binds, so an error while binding can't leave the keyboard grabbed.
+    local function finish(key)
         stopCapture()
+        local ok, bound, info = pcall(FMC.SetHotkey, key)
+        if not ok then
+            say("couldn't set the hotkey: " .. tostring(bound))
+        elseif bound then
+            say("hotkey set to |cffffff00" .. tostring(FMC.GetHotkey() or key) .. "|r." .. (info and (" It replaced " .. info .. ".") or ""))
+        else
+            say(tostring(info))
+        end
+        refreshKey()
     end
-    keyButton:SetScript("OnClick", function(self, mouseButton)
+    keyButton:SetScript("OnClick", function(_, mouseButton)
         if capturing then
             local name = ns.Keys.MouseButton(mouseButton)
-            if name then apply(name) else stopCapture() end -- a left or right click cancels
+            if name then finish(name) else stopCapture() end -- a left or right click cancels
         else
-            capturing = true
-            self:EnableKeyboard(true)
-            if self.SetPropagateKeyboardInput then self:SetPropagateKeyboardInput(false) end
+            capturing, waited = true, 0
+            capture:Show()
             refreshKey()
         end
     end)
-    keyButton:SetScript("OnKeyDown", function(_, key)
+    capture:SetScript("OnKeyDown", function(_, key)
         if not capturing then return end
         if key == "ESCAPE" then return stopCapture() end
         local built = ns.Keys.Build(key, IsAltKeyDown(), IsControlKeyDown(), IsShiftKeyDown())
-        if built then apply(built) end
+        if built then finish(built) end
     end)
-    keyButton:SetScript("OnHide", function() if capturing then stopCapture() end end)
+    capture:SetScript("OnUpdate", function(_, dt)
+        waited = waited + dt
+        if waited >= CAPTURE_SECONDS then stopCapture() end
+    end)
+    capture:SetScript("OnHide", function()
+        if capturing then capturing = false; refreshKey() end
+    end)
     clearButton:SetScript("OnClick", function()
         local ok, err = FMC.ClearHotkey()
         if not ok then say(err) end
