@@ -73,6 +73,29 @@ return function()
         end)
     end)
 
+    describe("FindMyCursor Ping.Rainbow", function()
+        it("gives one colour per ring, from red to violet", function()
+            local colors = Ping.Rainbow(4)
+            assertEqual(#colors, 4)
+            assertEqual(colors[1], { r = 1, g = 0, b = 0 })
+            assertEqual(colors[4], { r = 0.5, g = 0, b = 1 }) -- the violet end
+            assertEqual(Ping.Rainbow(1), { { r = 1, g = 0, b = 0 } })
+            assertEqual(#Ping.Rainbow(0), 0)
+        end)
+
+        it("passes through green and blue, with every channel in range and no two rings alike", function()
+            local colors = Ping.Rainbow(8)
+            local seen = {}
+            for _, c in ipairs(colors) do
+                for _, v in ipairs({ c.r, c.g, c.b }) do assert(v >= 0 and v <= 1) end
+                local key = string.format("%.3f,%.3f,%.3f", c.r, c.g, c.b)
+                assert(not seen[key], "duplicate " .. key)
+                seen[key] = true
+            end
+            assertEqual(Ping.Rainbow(5)[3], { r = 0, g = 1, b = 0.25 }) -- the middle ring is green with a little blue
+        end)
+    end)
+
     describe("FindMyCursor Keys", function()
         local Keys = loadFiles({}, { "Keys.lua" }).Keys
 
@@ -438,6 +461,20 @@ return function()
             assertEqual(lines[8 * 48 + 1].color, { 0, 0, 1 }) -- the dot takes the last of the 4 rings
             ns_FMC().ResetColors()
             assertEqual({ ns_FMC().GetColor(1) }, { 0, 0, 0 })
+        end)
+
+        test("the Rainbow button colours the configured rings, and the swatches follow", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local controls = FindMyCursorSetup.content.controls
+            controls.rainbow.scripts.OnClick(controls.rainbow)
+            assertEqual({ ns_FMC().GetColor(1) }, { 1, 0, 0 })
+            assertEqual({ ns_FMC().GetColor(4) }, { 0.5, 0, 1 })
+            assertEqual(#FindMyCursorDB.colors, 4)
+            assertEqual(controls.swatches[1].fill.color, { 1, 0, 0 })
+            controls.resetColors.scripts.OnClick(controls.resetColors)
+            assertEqual({ ns_FMC().GetColor(1) }, { 0, 0, 0 })
+            assertEqual(controls.swatches[1].fill.color, { 0, 0, 0 })
         end)
 
         test("a swatch opens the colour picker and saves what is picked, or puts the old colour back on cancel", function()

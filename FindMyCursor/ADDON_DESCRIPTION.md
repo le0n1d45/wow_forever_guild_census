@@ -44,8 +44,8 @@ Open **Options > AddOns > FindMyCursor**, or type **/findmycursor setup**:
 - **Hotkey:** click, then press the key or combination. **Clear** removes it.
 - **Rings:** how many rings appear, 1 to 8 (default 4). Also `/findmycursor rings <n>`.
 - **Size:** how big the ping starts, 40 to 300 (default 120). Also `/findmycursor size <n>`.
-- **Ring colours:** a colour picker for each ring, black by default. Want a rainbow? Pick a different colour for each
-  ring. The dot on the cursor takes the last ring's colour.
+- **Ring colours:** a colour picker for each ring, black by default. Want a rainbow? Press the **Rainbow** button, or pick a
+  different colour for each ring. The dot on the cursor takes the last ring's colour.
 - **Test ping:** try your settings without a key.
 
 ---

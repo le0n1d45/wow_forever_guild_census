@@ -26,7 +26,7 @@ everything disappears.
 ## Ring colours
 
 Every ring has its own colour, black to start with. Click a swatch in the setup window or options page to open the
-game's colour picker (as many swatches as rings); **Colours to black** resets them. The dot on the cursor takes the colour of the
+game's colour picker (as many swatches as rings); **Colours to black** resets them, and **Rainbow** spreads red through violet over the configured rings (press it again after changing the ring count). The dot on the cursor takes the colour of the
 last ring. Colours are read when a ping starts. They are saved in `FindMyCursorDB.colors`.
 
 ## How it works

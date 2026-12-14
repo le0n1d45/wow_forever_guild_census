@@ -11,6 +11,7 @@ version is `## Version` in `FindMyCursor/FindMyCursor.toc`).
 - A setup window opens the first time the addon loads: click the Hotkey button and press a key to bind it, and set the rings, size and colours. `/findmycursor setup` opens it again. The same controls are on the options page.
 - Every later load, while no hotkey is bound, a chat message says so and how to bind one.
 - Each ring has its own colour, picked with the game's colour picker (default black, so a rainbow of rings is possible). The dot takes the last ring's colour.
+- A **Rainbow** button next to "Colours to black" colours the rings red through violet. Rings added afterwards keep their own colour (black unless picked), so press it again after changing the ring count.
 - `/findmycursor ping` works from a macro.
 
 ### Added

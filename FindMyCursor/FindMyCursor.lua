@@ -35,6 +35,9 @@ local function setColor(ring, r, g, b)
     db().colors[ring] = { r = r, g = g, b = b }
 end
 local function resetColors() db().colors = nil end
+local function applyRainbow()
+    db().colors = ns.Ping.Rainbow(getRings())
+end
 
 -- The key binding. The binding itself lives in the game's own binding settings, not in our
 -- saved variables, so these read and write it there.
@@ -228,6 +231,6 @@ SlashCmdList["FINDMYCURSOR"] = function(msg)
 end
 
 ns.FindMyCursor = { Ping = FindMyCursor_Ping, GetRings = getRings, SetRings = setRings,
-    GetSize = getSize, SetSize = setSize, GetColor = getColor, SetColor = setColor, ResetColors = resetColors,
+    GetSize = getSize, SetSize = setSize, GetColor = getColor, SetColor = setColor, ResetColors = resetColors, ApplyRainbow = applyRainbow,
     GetHotkey = getHotkey, SetHotkey = setHotkey, ClearHotkey = clearHotkey,
     IsShown = function() return canvas and canvas:IsShown() end }

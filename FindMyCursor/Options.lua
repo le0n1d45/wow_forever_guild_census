@@ -187,6 +187,15 @@ local function buildContent(parent, top)
         content.Refresh()
     end)
     content.controls.resetColors = reset
+    local rainbow = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    rainbow:SetSize(100, 24)
+    rainbow:SetPoint("TOPLEFT", 272, top - 272)
+    rainbow:SetText("Rainbow")
+    rainbow:SetScript("OnClick", function()
+        FMC.ApplyRainbow()
+        content.Refresh()
+    end)
+    content.controls.rainbow = rainbow
 
     local macro = label("In a macro: /findmycursor ping", 16, top - 308, "GameFontNormalSmall")
     content.controls.macro = macro

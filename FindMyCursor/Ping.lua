@@ -42,6 +42,26 @@ function Ping.ColorFor(colors, ring)
     return Ping.ClampColor(c.r, c.g, c.b)
 end
 
+-- A rainbow for `rings` rings: red on the first, through orange, yellow, green and blue, to
+-- violet on the last (a single ring is red). Returns a list of { r, g, b }.
+function Ping.Rainbow(rings)
+    local colors = {}
+    for i = 1, rings do
+        local hue = rings > 1 and (i - 1) / (rings - 1) * 0.75 or 0 -- 0 is red, 0.75 is violet
+        local sector = hue * 6
+        local f = sector - math.floor(sector)
+        local r, g, b
+        local n = math.floor(sector)
+        if n == 0 then r, g, b = 1, f, 0
+        elseif n == 1 then r, g, b = 1 - f, 1, 0
+        elseif n == 2 then r, g, b = 0, 1, f
+        elseif n == 3 then r, g, b = 0, 1 - f, 1
+        else r, g, b = f, 0, 1 end
+        colors[i] = { r = r, g = g, b = b }
+    end
+    return colors
+end
+
 -- The radius of each ring `elapsed` seconds after the key press: a list indexed by ring, with
 -- false for a ring that hasn't been launched yet or has already reached the cursor. The last
 -- ring reaches the cursor exactly when the ping ends. Returns nil once the ping is over.
