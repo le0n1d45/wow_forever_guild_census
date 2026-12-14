@@ -58,6 +58,46 @@ return function()
         end)
     end)
 
+    describe("FindMyCursor Ping colours", function()
+        it("reads black for a ring with no colour saved or a malformed one", function()
+            assertEqual({ Ping.ColorFor(nil, 1) }, { 0, 0, 0 })
+            assertEqual({ Ping.ColorFor({}, 3) }, { 0, 0, 0 })
+            assertEqual({ Ping.ColorFor({ "red" }, 1) }, { 0, 0, 0 })
+        end)
+
+        it("returns each ring's own colour, clamped to 0..1", function()
+            local colors = { { r = 1, g = 0.5, b = 0 }, [3] = { r = 2, g = -1, b = "x" } }
+            assertEqual({ Ping.ColorFor(colors, 1) }, { 1, 0.5, 0 })
+            assertEqual({ Ping.ColorFor(colors, 2) }, { 0, 0, 0 })
+            assertEqual({ Ping.ColorFor(colors, 3) }, { 1, 0, 0 })
+        end)
+    end)
+
+    describe("FindMyCursor Keys", function()
+        local Keys = loadFiles({}, { "Keys.lua" }).Keys
+
+        it("builds the binding name with the modifiers in the game's order", function()
+            assertEqual(Keys.Build("F", false, false, false), "F")
+            assertEqual(Keys.Build("F", true, true, true), "ALT-CTRL-SHIFT-F")
+            assertEqual(Keys.Build("5", false, true, false), "CTRL-5")
+        end)
+
+        it("ignores a modifier pressed on its own, or no key at all", function()
+            assertEqual(Keys.Build("LSHIFT", false, false, true), nil)
+            assertEqual(Keys.Build("RCTRL", false, true, false), nil)
+            assertEqual(Keys.Build("", false, false, false), nil)
+            assertEqual(Keys.Build(nil, false, false, false), nil)
+        end)
+
+        it("accepts the extra mouse buttons but not left and right", function()
+            assertEqual(Keys.MouseButton("MiddleButton"), "BUTTON3")
+            assertEqual(Keys.MouseButton("Button4"), "BUTTON4")
+            assertEqual(Keys.MouseButton("Button5"), "BUTTON5")
+            assertEqual(Keys.MouseButton("LeftButton"), nil)
+            assertEqual(Keys.MouseButton("RightButton"), nil)
+        end)
+    end)
+
     describe("FindMyCursor Ping.ParseCommand", function()
         it("pings with no argument or 'ping'", function()
             assertEqual(Ping.ParseCommand("").action, "ping")
@@ -72,6 +112,12 @@ return function()
             assertEqual(Ping.ParseCommand("size big"), { action = "status", setting = "size" })
         end)
 
+        it("opens the setup window for setup, hotkey and key", function()
+            assertEqual(Ping.ParseCommand("setup").action, "setup")
+            assertEqual(Ping.ParseCommand("Hotkey").action, "setup")
+            assertEqual(Ping.ParseCommand("key").action, "setup")
+        end)
+
         it("knows options and shows help for anything else", function()
             assertEqual(Ping.ParseCommand("options").action, "options")
             assertEqual(Ping.ParseCommand("config").action, "options")
@@ -81,7 +127,7 @@ return function()
 
     describe("FindMyCursor.lua (against a permissive fake client)", function()
         local realPrint = print
-        local printed, frames, lines
+        local printed, frames, lines, bindings, saved, combat, held, loadedNs
         local function test(name, fn)
             it(name, function()
                 local ok, err = pcall(fn)
@@ -99,6 +145,11 @@ return function()
                 if k == "GetEffectiveScale" then return function() return 2 end end
                 if k == "SetStartPoint" then return function(self, _, _, x, y) self.startX, self.startY = x, y end end
                 if k == "SetEndPoint" then return function(self, _, _, x, y) self.endX, self.endY = x, y end end
+                if k == "SetColorTexture" then return function(self, r, g, b) self.color = { r, g, b } end end
+                if k == "CreateFontString" or k == "CreateTexture" then return function() return t.makeWidget() end end
+                if k == "TitleText" then local w = t.makeWidget(); rawset(t, "TitleText", w); return w end
+                if k == "SetText" then return function(self, text) self.text = text end end
+                if k == "SetShown" then return function(self, on) self.shown = on and true or false end end
                 if k == "SetValue" then return function(self, v) self.value = v end end
                 if k == "CreateLine" then return function() local l = t.makeLine(); return l end end
                 return function() return t end
@@ -110,6 +161,7 @@ return function()
             local function newWidget()
                 local f = fakeWidget()
                 f.makeLine = function() local l = newWidget(); lines[#lines + 1] = l; return l end
+                f.makeWidget = newWidget
                 return f
             end
             CreateFrame = function(_, name)
@@ -120,17 +172,43 @@ return function()
             end
             UIParent = newWidget()
             GetCursorPosition = function() return 400, 200 end -- screen pixels; scale 2 makes it (200, 100)
+            -- The game's key bindings: key name -> action, plus what the fake modifiers say.
+            bindings, saved, combat, held = {}, 0, false, {}
+            GetBindingKey = function(action)
+                local keys = {}
+                for key, bound in pairs(bindings) do if bound == action then keys[#keys + 1] = key end end
+                table.sort(keys)
+                return unpack(keys)
+            end
+            GetBindingAction = function(key) return bindings[key] or "" end
+            SetBinding = function(key, action) bindings[key] = action; return true end
+            SaveBindings = function() saved = saved + 1 end
+            GetCurrentBindingSet = function() return 1 end
+            GetBindingText = function(key) return "<" .. key .. ">" end
+            InCombatLockdown = function() return combat end
+            IsAltKeyDown = function() return held.alt or false end
+            IsControlKeyDown = function() return held.ctrl or false end
+            IsShiftKeyDown = function() return held.shift or false end
+            ColorPickerFrame = nil
+            UISpecialFrames = {}
+            FindMyCursorSetup = nil
             SlashCmdList = {}
             Settings, InterfaceOptions_AddCategory = nil, nil
             FindMyCursorDB = nil
             FindMyCursor_Ping = nil
-            local ns = loadFiles({}, { "Ping.lua", "Options.lua", "FindMyCursor.lua" })
+            local ns = loadFiles({}, { "Keys.lua", "Ping.lua", "Options.lua", "FindMyCursor.lua" })
+            loadedNs = ns
             return ns
         end
+        local function ns_FMC() return loadedNs.FindMyCursor end
         local function loaded()
             local ns = install()
+            loadedNs = ns
             FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor")
             return ns
+        end
+        local function enterWorld()
+            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "PLAYER_ENTERING_WORLD")
         end
         local function shownLines()
             local n = 0
@@ -228,6 +306,181 @@ return function()
             assertEqual(FindMyCursorCanvas.shown, true)
             SlashCmdList["FINDMYCURSOR"]("what")
             assert(printed[#printed]:find("/findmycursor rings"))
+        end)
+
+        test("a /findmycursor ping macro works whatever the capitals", function()
+            loaded()
+            for _, text in ipairs({ "ping", "Ping", "  PING " }) do
+                FindMyCursorCanvas:Hide()
+                SlashCmdList["FINDMYCURSOR"](text)
+                assertEqual(FindMyCursorCanvas.shown, true)
+            end
+        end)
+
+        test("the first time the addon loads it opens the setup window, once", function()
+            loaded()
+            enterWorld()
+            assertEqual(FindMyCursorSetup.shown, true)
+            assertEqual(FindMyCursorDB.setupShown, true)
+            assertEqual(#printed, 0)
+            assertEqual(FindMyCursorSetup.content.controls.hotkey.text, "Not set")
+        end)
+
+        test("later loads print how to bind a key while none is bound, and do not open the window", function()
+            install()
+            FindMyCursorDB = { rings = 4, size = 120, setupShown = true }
+            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor")
+            enterWorld()
+            assertEqual(FindMyCursorSetup, nil)
+            assertEqual(#printed, 1)
+            assert(printed[1]:find("no hotkey is bound", 1, true))
+            assert(printed[1]:find("/findmycursor setup", 1, true))
+            assert(printed[1]:find("Keybindings > AddOns", 1, true))
+            assert(printed[1]:find("/findmycursor ping", 1, true))
+        end)
+
+        test("later loads stay quiet when a key is bound", function()
+            install()
+            FindMyCursorDB = { setupShown = true }
+            bindings["F"] = "FINDMYCURSOR_PING"
+            FindMyCursorEventFrame.scripts.OnEvent(FindMyCursorEventFrame, "ADDON_LOADED", "FindMyCursor")
+            enterWorld()
+            assertEqual(#printed, 0)
+        end)
+
+        test("/findmycursor setup opens the setup window again", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            assertEqual(FindMyCursorSetup.shown, true)
+            FindMyCursorSetup:Hide()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            assertEqual(FindMyCursorSetup.shown, true)
+        end)
+
+        test("the hotkey button captures a key combination and binds it", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local button = FindMyCursorSetup.content.controls.hotkey
+            button.scripts.OnClick(button, "LeftButton")
+            assertEqual(button.text, "Press a key...")
+            held.ctrl, held.shift = true, true
+            button.scripts.OnKeyDown(button, "LSHIFT") -- a modifier alone changes nothing
+            assertEqual(next(bindings), nil)
+            button.scripts.OnKeyDown(button, "F")
+            assertEqual(bindings["CTRL-SHIFT-F"], "FINDMYCURSOR_PING")
+            assertEqual(saved, 1)
+            assertEqual(button.text, "<CTRL-SHIFT-F>")
+            assert(printed[#printed]:find("hotkey set to", 1, true))
+        end)
+
+        test("binding a new key replaces the old one and says what the new key used to do", function()
+            loaded()
+            bindings["F"] = "FINDMYCURSOR_PING"
+            bindings["G"] = "TOGGLEBACKPACK"
+            _G["BINDING_NAME_TOGGLEBACKPACK"] = "Toggle Backpack"
+            local ok, replaced = ns_FMC().SetHotkey("G")
+            assertEqual(ok, true)
+            assertEqual(replaced, "Toggle Backpack")
+            assertEqual(bindings["F"], nil)
+            assertEqual(bindings["G"], "FINDMYCURSOR_PING")
+        end)
+
+        test("Esc and a left click cancel the capture; a middle click binds BUTTON3", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local button = FindMyCursorSetup.content.controls.hotkey
+            button.scripts.OnClick(button, "LeftButton")
+            button.scripts.OnKeyDown(button, "ESCAPE")
+            assertEqual(button.text, "Not set")
+            assertEqual(next(bindings), nil)
+            button.scripts.OnClick(button, "LeftButton")
+            button.scripts.OnClick(button, "RightButton")
+            assertEqual(button.text, "Not set")
+            button.scripts.OnClick(button, "LeftButton")
+            button.scripts.OnClick(button, "MiddleButton")
+            assertEqual(bindings["BUTTON3"], "FINDMYCURSOR_PING")
+        end)
+
+        test("keys are ignored until the button is clicked, and Clear unbinds", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local controls = FindMyCursorSetup.content.controls
+            controls.hotkey.scripts.OnKeyDown(controls.hotkey, "F")
+            assertEqual(next(bindings), nil)
+            bindings["F"] = "FINDMYCURSOR_PING"
+            controls.clearHotkey.scripts.OnClick(controls.clearHotkey)
+            assertEqual(bindings["F"], nil)
+            assertEqual(controls.hotkey.text, "Not set")
+        end)
+
+        test("bindings can't be changed in combat", function()
+            loaded()
+            combat = true
+            local ok, why = ns_FMC().SetHotkey("F")
+            assertEqual(ok, false)
+            assert(why:find("combat", 1, true))
+            assertEqual(next(bindings), nil)
+            local cleared = ns_FMC().ClearHotkey()
+            assertEqual(cleared, false)
+        end)
+
+        test("each ring has its own colour, black by default, and a ping draws with them", function()
+            loaded()
+            assertEqual({ ns_FMC().GetColor(1) }, { 0, 0, 0 })
+            ns_FMC().SetColor(1, 1, 0, 0)
+            ns_FMC().SetColor(2, 0, 1, 0)
+            ns_FMC().SetColor(4, 0, 0, 1)
+            assertEqual({ ns_FMC().GetColor(2) }, { 0, 1, 0 })
+            FindMyCursor_Ping()
+            assertEqual(lines[1].color, { 1, 0, 0 }) -- ring 1's first piece
+            assertEqual(lines[48 + 1].color, { 0, 1, 0 })
+            assertEqual(lines[2 * 48 + 1].color, { 0, 0, 0 })
+            assertEqual(lines[8 * 48 + 1].color, { 0, 0, 1 }) -- the dot takes the last of the 4 rings
+            ns_FMC().ResetColors()
+            assertEqual({ ns_FMC().GetColor(1) }, { 0, 0, 0 })
+        end)
+
+        test("a swatch opens the colour picker and saves what is picked, or puts the old colour back on cancel", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local opened
+            ColorPickerFrame = { SetupColorPickerAndShow = function(_, info) opened = info end,
+                GetColorRGB = function() return 0.2, 0.4, 0.6 end }
+            local swatch = FindMyCursorSetup.content.controls.swatches[2]
+            swatch.scripts.OnClick(swatch)
+            assertEqual({ opened.r, opened.g, opened.b }, { 0, 0, 0 })
+            opened.swatchFunc()
+            assertEqual({ ns_FMC().GetColor(2) }, { 0.2, 0.4, 0.6 })
+            assertEqual(swatch.fill.color, { 0.2, 0.4, 0.6 })
+            swatch.scripts.OnClick(swatch)
+            assertEqual({ opened.r, opened.g, opened.b }, { 0.2, 0.4, 0.6 })
+            opened.cancelFunc()
+            assertEqual({ ns_FMC().GetColor(2) }, { 0.2, 0.4, 0.6 })
+        end)
+
+        test("the colour picker also works on older clients that use fields", function()
+            local ns = loaded()
+            local shown, rgb = 0, nil
+            ColorPickerFrame = { Show = function() shown = shown + 1 end, Hide = function() end,
+                SetColorRGB = function(_, r, g, b) rgb = { r, g, b } end,
+                GetColorRGB = function() return 1, 1, 1 end }
+            local got
+            ns.Options.PickColor(0.1, 0.2, 0.3, function(r, g, b) got = { r, g, b } end)
+            assertEqual(rgb, { 0.1, 0.2, 0.3 })
+            assertEqual(shown, 1)
+            ColorPickerFrame.func()
+            assertEqual(got, { 1, 1, 1 })
+            ColorPickerFrame.cancelFunc()
+            assertEqual(got, { 0.1, 0.2, 0.3 })
+        end)
+
+        test("only as many swatches show as there are rings", function()
+            loaded()
+            SlashCmdList["FINDMYCURSOR"]("setup")
+            local controls = FindMyCursorSetup.content.controls
+            for i = 1, 8 do assertEqual(controls.swatches[i].shown, i <= 4) end
+            controls.rings.scripts.OnValueChanged(controls.rings, 7)
+            for i = 1, 8 do assertEqual(controls.swatches[i].shown, i <= 7) end
         end)
 
         test("the options page registers and its sliders write the settings", function()

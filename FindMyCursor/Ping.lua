@@ -25,6 +25,23 @@ function Ping.ClampSize(value)
     return clamp(value, Ping.MIN_SIZE, Ping.MAX_SIZE, Ping.DEFAULT_SIZE)
 end
 
+-- Ring colours: each ring has its own, black unless the player picked another. Stored as a list
+-- of { r, g, b } with values from 0 to 1; anything missing or malformed reads as black.
+function Ping.ClampColor(r, g, b)
+    local function channel(v)
+        v = tonumber(v)
+        if not v or v ~= v then return 0 end
+        return math.max(0, math.min(1, v))
+    end
+    return channel(r), channel(g), channel(b)
+end
+
+function Ping.ColorFor(colors, ring)
+    local c = type(colors) == "table" and colors[ring]
+    if type(c) ~= "table" then return 0, 0, 0 end
+    return Ping.ClampColor(c.r, c.g, c.b)
+end
+
 -- The radius of each ring `elapsed` seconds after the key press: a list indexed by ring, with
 -- false for a ring that hasn't been launched yet or has already reached the cursor. The last
 -- ring reaches the cursor exactly when the ping ends. Returns nil once the ping is over.
@@ -40,12 +57,13 @@ function Ping.Radii(elapsed, rings, size)
     return radii
 end
 
--- "/findmycursor" and its arguments. Returns { action = "ping" | "rings" | "size" | "options" | "help" | "status", value = n }.
+-- "/findmycursor" and its arguments. Returns { action = "ping" | "rings" | "size" | "options" | "setup" | "help" | "status", value = n }.
 function Ping.ParseCommand(msg)
     local word, rest = tostring(msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
     word = word:lower()
     if word == "" or word == "ping" then return { action = "ping" } end
     if word == "options" or word == "config" then return { action = "options" } end
+    if word == "setup" or word == "hotkey" or word == "key" then return { action = "setup" } end
     if word == "rings" or word == "size" then
         local number = tonumber(rest)
         if not number then return { action = "status", setting = word } end

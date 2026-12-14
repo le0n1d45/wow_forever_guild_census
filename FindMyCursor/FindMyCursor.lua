@@ -28,6 +28,49 @@ local function getSize() return ns.Ping.ClampSize(db().size) end
 local function setRings(value) db().rings = ns.Ping.ClampRings(value) end
 local function setSize(value) db().size = ns.Ping.ClampSize(value) end
 
+local function getColor(ring) return ns.Ping.ColorFor(db().colors, ring) end
+local function setColor(ring, r, g, b)
+    r, g, b = ns.Ping.ClampColor(r, g, b)
+    db().colors = db().colors or {}
+    db().colors[ring] = { r = r, g = g, b = b }
+end
+local function resetColors() db().colors = nil end
+
+-- The key binding. The binding itself lives in the game's own binding settings, not in our
+-- saved variables, so these read and write it there.
+local ACTION = "FINDMYCURSOR_PING"
+
+local function getHotkey()
+    local key = GetBindingKey and GetBindingKey(ACTION)
+    if not key then return nil end
+    return GetBindingText and GetBindingText(key) or key
+end
+
+local function saveBindings()
+    if SaveBindings and GetCurrentBindingSet then SaveBindings(GetCurrentBindingSet()) end
+end
+
+-- Returns true and, if the key used to do something else, the name of that action; or false and why not.
+local function setHotkey(key)
+    if InCombatLockdown and InCombatLockdown() then return false, "key bindings can't be changed during combat." end
+    local replaced
+    local previous = GetBindingAction and GetBindingAction(key)
+    if previous and previous ~= "" and previous ~= ACTION then
+        replaced = _G["BINDING_NAME_" .. previous] or previous
+    end
+    for _, old in ipairs({ GetBindingKey(ACTION) }) do SetBinding(old) end
+    if not SetBinding(key, ACTION) then return false, "the game wouldn't bind " .. key .. "." end
+    saveBindings()
+    return true, replaced
+end
+
+local function clearHotkey()
+    if InCombatLockdown and InCombatLockdown() then return false, "key bindings can't be changed during combat." end
+    for _, old in ipairs({ GetBindingKey(ACTION) }) do SetBinding(old) end
+    saveBindings()
+    return true
+end
+
 local function makeLine()
     local line = canvas:CreateLine(nil, "OVERLAY")
     line:SetColorTexture(0, 0, 0, 1)
@@ -57,6 +100,17 @@ local function createCanvas()
         elapsed = elapsed + dt
         draw()
     end)
+end
+
+-- Colours are read when a ping starts, so a change shows on the next ping.
+local function applyColors()
+    local rings = getRings()
+    for ring = 1, ns.Ping.MAX_RINGS do
+        local r, g, b = getColor(ring)
+        for _, line in ipairs(ringLines[ring]) do line:SetColorTexture(r, g, b, 1) end
+    end
+    local r, g, b = getColor(rings) -- the dot is where the last ring ends up
+    for _, line in ipairs(dotLines) do line:SetColorTexture(r, g, b, 1) end
 end
 
 local function cursor()
@@ -110,6 +164,7 @@ end
 function FindMyCursor_Ping()
     if not canvas then return end
     elapsed = 0
+    applyColors()
     canvas:Show()
     draw()
 end
@@ -117,9 +172,26 @@ end
 _G["BINDING_HEADER_FINDMYCURSOR"] = "FindMyCursor"
 _G["BINDING_NAME_FINDMYCURSOR_PING"] = "Ping the mouse cursor"
 
+-- Once the player is in the world (the key bindings are loaded by then): the first time the
+-- addon ever loads, open the setup window; after that, remind them in chat while no key is bound.
+local function onEnteringWorld()
+    if not db().setupShown then
+        db().setupShown = true
+        if ns.Options and ns.Options.OpenSetup then ns.Options.OpenSetup() end
+    elseif not getHotkey() then
+        say("no hotkey is bound yet, so the ping can't be used from the keyboard. Type |cffffff00/findmycursor setup|r to choose one, "
+            .. "or bind \"Ping the mouse cursor\" under Options > Keybindings > AddOns > FindMyCursor. "
+            .. "In a macro, use |cffffff00/findmycursor ping|r.")
+    end
+end
+
 local frame = CreateFrame("Frame", addonName .. "EventFrame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, loadedName)
+    if event == "PLAYER_ENTERING_WORLD" then
+        self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+        return onEnteringWorld()
+    end
     if event ~= "ADDON_LOADED" or loadedName ~= addonName then return end
     FindMyCursorDB = FindMyCursorDB or {}
     if FindMyCursorDB.rings == nil then FindMyCursorDB.rings = ns.Ping.DEFAULT_RINGS end
@@ -127,6 +199,7 @@ frame:SetScript("OnEvent", function(self, event, loadedName)
     createCanvas()
     if ns.Options then ns.Options.Register() end
     self:UnregisterEvent("ADDON_LOADED")
+    self:RegisterEvent("PLAYER_ENTERING_WORLD")
 end)
 
 SLASH_FINDMYCURSOR1 = "/findmycursor"
@@ -144,12 +217,17 @@ SlashCmdList["FINDMYCURSOR"] = function(msg)
     elseif command.action == "status" then
         say(command.setting == "rings" and ("rings: " .. getRings() .. " (" .. ns.Ping.MIN_RINGS .. " to " .. ns.Ping.MAX_RINGS .. ").")
             or ("size: " .. getSize() .. " (" .. ns.Ping.MIN_SIZE .. " to " .. ns.Ping.MAX_SIZE .. ")."))
+    elseif command.action == "setup" then
+        if ns.Options and ns.Options.OpenSetup then ns.Options.OpenSetup() end
     elseif command.action == "options" then
         if ns.Options and ns.Options.Open then ns.Options.Open() end
     else
-        say("/findmycursor pings the cursor. /findmycursor rings <n>, /findmycursor size <n>, /findmycursor options. Bind a key under Keybindings > AddOns > FindMyCursor.")
+        say("/findmycursor ping pings the cursor (use it in a macro too). /findmycursor setup sets the hotkey, rings and colours; "
+            .. "/findmycursor rings <n>, /findmycursor size <n>, /findmycursor options.")
     end
 end
 
 ns.FindMyCursor = { Ping = FindMyCursor_Ping, GetRings = getRings, SetRings = setRings,
-    GetSize = getSize, SetSize = setSize, IsShown = function() return canvas and canvas:IsShown() end }
+    GetSize = getSize, SetSize = setSize, GetColor = getColor, SetColor = setColor, ResetColors = resetColors,
+    GetHotkey = getHotkey, SetHotkey = setHotkey, ClearHotkey = clearHotkey,
+    IsShown = function() return canvas and canvas:IsShown() end }

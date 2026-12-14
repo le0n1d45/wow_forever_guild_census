@@ -13,7 +13,7 @@ How to use it:
 
 ## Summary
 
-Lost your mouse cursor in the middle of a fight? Press a key and black sonar rings shrink onto it, ending in a dot, then vanish after one second.
+Lost your mouse cursor in the middle of a fight? Press a key and sonar rings (black, or any colours you pick) shrink onto it, ending in a dot, then vanish after one second.
 
 ## Description
 
@@ -29,16 +29,23 @@ right on the cursor**. **One second** after you press the key, it all disappears
 
 ## How to use it
 
-1. Open **Options > Keybindings > AddOns > FindMyCursor** and bind **Ping the mouse cursor** to a key or a
-   key combination. (You can also type **/findmycursor** or **/fmc**.)
-2. Press the key whenever you've lost your cursor.
+1. The first time the addon loads, a **setup window** opens. Click the **Hotkey** button, then press the key or key
+   combination you want (**Esc** cancels). Also in the window: how many rings, how big, and a colour for each ring.
+2. Press your key whenever you've lost your cursor.
+3. Closed the window without choosing a key? The addon reminds you in chat at login until one is bound. Type
+   **/findmycursor setup** to open it again, or bind **Ping the mouse cursor** under **Options > Keybindings >
+   AddOns > FindMyCursor**.
+4. Prefer a macro? Use **/findmycursor ping**.
 
 ## Settings
 
-Open **Options > AddOns > FindMyCursor**, or type **/findmycursor options**:
+Open **Options > AddOns > FindMyCursor**, or type **/findmycursor setup**:
 
+- **Hotkey:** click, then press the key or combination. **Clear** removes it.
 - **Rings:** how many rings appear, 1 to 8 (default 4). Also `/findmycursor rings <n>`.
 - **Size:** how big the ping starts, 40 to 300 (default 120). Also `/findmycursor size <n>`.
+- **Ring colours:** a colour picker for each ring, black by default. Want a rainbow? Pick a different colour for each
+  ring. The dot on the cursor takes the last ring's colour.
 - **Test ping:** try your settings without a key.
 
 ---

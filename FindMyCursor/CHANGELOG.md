@@ -8,4 +8,10 @@ version is `## Version` in `FindMyCursor/FindMyCursor.toc`).
 ## [Unreleased]
 
 ### Added
+- A setup window opens the first time the addon loads: click the Hotkey button and press a key to bind it, and set the rings, size and colours. `/findmycursor setup` opens it again. The same controls are on the options page.
+- Every later load, while no hotkey is bound, a chat message says so and how to bind one.
+- Each ring has its own colour, picked with the game's colour picker (default black, so a rainbow of rings is possible). The dot takes the last ring's colour.
+- `/findmycursor ping` works from a macro.
+
+### Added
 - First version. Bind a key under Keybindings > AddOns > FindMyCursor (or type `/findmycursor`) and black rings shrink onto your mouse cursor, leaving a dot, then disappear one second after the key press. `/findmycursor rings <n>` and `/findmycursor size <n>` (or the options page) set how many rings there are and how big the ping starts.
