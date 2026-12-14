@@ -7,6 +7,8 @@ version is `## Version` in `FindMyCursor-Forever/FindMyCursor-Forever.toc`).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
 ### Changed
 - Renamed to FindMyCursor-Forever, because an addon called FindMyCursor already exists on CurseForge. The slash command is still `/findmycursor` (and `/fmc`), and there is a new short form `/fmcf`. If you tried an earlier build, delete the old `FindMyCursor` folder from your AddOns folder; your settings carry over.
 
